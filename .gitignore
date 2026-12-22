@@ -1,0 +1,28 @@
+# Dependencies and build output
+node_modules/
+/dist/
+/target/
+/src-tauri/target/
+/src-tauri/gen/schemas/
+*.exe
+*.msi
+*.dmg
+*.pdb
+
+# Local credentials and signing material
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.key
+*.p12
+*.pfx
+/.aws/
+
+# Local tooling and OS files
+/.agents/
+/.codex/
+*.log
+*.tsbuildinfo
+.DS_Store
+Thumbs.db

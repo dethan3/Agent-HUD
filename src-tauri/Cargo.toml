@@ -1,0 +1,24 @@
+[package]
+name = "agent-hud"
+version = "0.0.1"
+description = "Minimalist Bilingual Bento HUD & Edge Orb for Antigravity & Codex CLI"
+authors = ["you"]
+edition = "2021"
+
+[lib]
+name = "agent_hud_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "macos-private-api"] }
+tauri-plugin-clipboard-manager = "2"
+tauri-plugin-global-shortcut = "2"
+enigo = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }

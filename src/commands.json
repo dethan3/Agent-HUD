@@ -1,0 +1,1259 @@
+{
+  "antigravity": {
+    "name": "Antigravity",
+    "tag": "AGY",
+    "categories": [
+      {
+        "id": "conv",
+        "num": "01",
+        "color": "#3b82f6",
+        "zh": "会话与上下文",
+        "en": "Conversations",
+        "shortZh": "会话",
+        "shortEn": "Chat",
+        "items": [
+          {
+            "cmd": "/compact",
+            "args": "[message]",
+            "aliases": [],
+            "zh": "压缩当前上下文并生成检查点，释放 Token",
+            "en": "Summarize conversation into a compaction checkpoint",
+            "size": "hero",
+            "danger": false,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/resume",
+            "args": "",
+            "aliases": [
+              "/switch",
+              "/conversation"
+            ],
+            "zh": "打开会话选择器，恢复之前的对话线程",
+            "en": "Open conversation picker to resume a previous thread",
+            "size": "wide",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/fork",
+            "args": "[project_id]",
+            "aliases": [
+              "/branch"
+            ],
+            "zh": "从当前位置分叉出一条新的并行会话",
+            "en": "Branch current conversation into a new parallel session",
+            "size": "tall",
+            "danger": false,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/rewind",
+            "args": "",
+            "aliases": [
+              "/undo"
+            ],
+            "zh": "回退对话历史与状态到之前的某一轮",
+            "en": "Roll back conversation history to a prior turn",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/clear",
+            "args": "",
+            "aliases": [
+              "/new"
+            ],
+            "zh": "清空终端画面并重置当前对话上下文",
+            "en": "Clear terminal and reset active conversation context",
+            "size": "std",
+            "danger": true,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/btw",
+            "args": "<query>",
+            "aliases": [],
+            "zh": "后台旁问，不打断主对话也不污染上下文",
+            "en": "Ask a side question without interrupting the main chat",
+            "size": "wide",
+            "danger": false,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/rename",
+            "args": "<name>",
+            "aliases": [],
+            "zh": "为当前会话线程重新命名",
+            "en": "Rename the current session thread",
+            "size": "std",
+            "danger": false,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/projects",
+            "args": "",
+            "aliases": [],
+            "zh": "创建或管理本地及云端项目",
+            "en": "Create and edit local or cloud projects",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/context",
+            "args": "",
+            "aliases": [],
+            "zh": "打开上下文占用可视化面板",
+            "en": "Open context usage visualization panel",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/copy",
+            "args": "[n|btw]",
+            "aliases": [],
+            "zh": "复制最新回复、第 n 条回复或旁问结果",
+            "en": "Copy the last response, n-th response, or /btw answer",
+            "size": "std",
+            "danger": false,
+            "autoEnter": false
+          }
+        ]
+      },
+      {
+        "id": "plan",
+        "num": "02",
+        "color": "#8b5cf6",
+        "zh": "规划与推理",
+        "en": "Plan & Reason",
+        "shortZh": "规划",
+        "shortEn": "Plan",
+        "items": [
+          {
+            "cmd": "/plan",
+            "args": "[task]",
+            "aliases": [],
+            "zh": "探索代码库、澄清需求并起草可审阅实施计划",
+            "en": "Explore codebase and draft a reviewable implementation plan",
+            "size": "hero",
+            "danger": false,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/goal",
+            "args": "<objective>",
+            "aliases": [],
+            "zh": "自主持续执行直到目标验证完成，不中途停顿",
+            "en": "Run autonomously until the goal is verified complete",
+            "size": "wide",
+            "danger": false,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/grill-me",
+            "args": "[task]",
+            "aliases": [],
+            "zh": "动工前逐题反问对齐需求，并给出推荐答案",
+            "en": "Interview you one question at a time before starting work",
+            "size": "tall",
+            "danger": false,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/swarm",
+            "args": "<task>",
+            "aliases": [],
+            "zh": "启动命名工作代理与验证者协同完成任务",
+            "en": "Run a swarm of named workers and a verifier",
+            "size": "wide",
+            "danger": false,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/swarm board",
+            "args": "",
+            "aliases": [],
+            "zh": "全屏打开实时多代理协同看板 (Alt+S)",
+            "en": "Open live swarm board full screen (Alt+S)",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/boost",
+            "args": "<task>",
+            "aliases": [],
+            "zh": "按需运行多代理深度推理循环",
+            "en": "Run on-demand multi-agent deep reasoning loops",
+            "size": "std",
+            "danger": false,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/teamwork",
+            "args": "<task>",
+            "aliases": [],
+            "zh": "启动面向长周期任务的多代理协作团队",
+            "en": "Launch collaborative multi-agent teams for long projects",
+            "size": "std",
+            "danger": false,
+            "autoEnter": false
+          }
+        ]
+      },
+      {
+        "id": "tools",
+        "num": "03",
+        "color": "#10b981",
+        "zh": "工具与代理",
+        "en": "Tools & Agents",
+        "shortZh": "工具",
+        "shortEn": "Tools",
+        "items": [
+          {
+            "cmd": "/diff",
+            "args": "",
+            "aliases": [],
+            "zh": "打开交互式 Diff 视图审阅变更与提交",
+            "en": "Open interactive diff viewer for changes and commits",
+            "size": "hero",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/mcp",
+            "args": "",
+            "aliases": [],
+            "zh": "打开 MCP 服务器管理面板",
+            "en": "Open Model Context Protocol (MCP) server manager",
+            "size": "wide",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/agents",
+            "args": "",
+            "aliases": [],
+            "zh": "切换自定义代理并监控后台子代理",
+            "en": "Switch custom agents and monitor background subagents",
+            "size": "tall",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/artifact",
+            "args": "",
+            "aliases": [],
+            "zh": "打开产物审阅面板（计划/截图/文档）",
+            "en": "Open the Artifact Review panel",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/skills",
+            "args": "[reload]",
+            "aliases": [],
+            "zh": "浏览已加载的本地与全局技能（支持 reload）",
+            "en": "Browse loaded local and global Agent Skills",
+            "size": "std",
+            "danger": false,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/plugin",
+            "args": "[subcmd]",
+            "aliases": [
+              "/plugins"
+            ],
+            "zh": "管理插件的安装、卸载、启用与列表",
+            "en": "Open Plugins Manager or run install/enable/list",
+            "size": "std",
+            "danger": false,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/hooks",
+            "args": "",
+            "aliases": [],
+            "zh": "查看前置检查与后置格式化生命周期钩子",
+            "en": "Browse active pre-flight and post-format hooks",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/tasks",
+            "args": "",
+            "aliases": [],
+            "zh": "打开任务管理器查看后台 Shell 日志",
+            "en": "Open Task Manager to monitor background shell logs",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/browser",
+            "args": "<task>",
+            "aliases": [],
+            "zh": "委派浏览器子代理执行网页访问与 UI 调试",
+            "en": "Delegate web browsing and UI debugging to browser agent",
+            "size": "wide",
+            "danger": false,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/schedule",
+            "args": "<when> <task>",
+            "aliases": [],
+            "zh": "设置一次性定时器或 Cron 周期任务",
+            "en": "Set a one-shot timer or recurring cron schedule",
+            "size": "std",
+            "danger": false,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/learn",
+            "args": "[instruction]",
+            "aliases": [],
+            "zh": "将本次纠正沉淀为持久化规则或技能提案",
+            "en": "Capture session corrections as persistent rules or skills",
+            "size": "std",
+            "danger": false,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/agy-customizations",
+            "args": "[request]",
+            "aliases": [],
+            "zh": "加载自定义参考，辅助创建规则/技能/MCP",
+            "en": "Load customization reference for rules, skills & MCP",
+            "size": "std",
+            "danger": false,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/add-dir",
+            "args": "<path>",
+            "aliases": [],
+            "zh": "向当前工作区添加额外目录路径",
+            "en": "Add a directory path to the active workspace",
+            "size": "std",
+            "danger": false,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/open",
+            "args": "<path>",
+            "aliases": [],
+            "zh": "使用系统默认编辑器强制打开指定路径",
+            "en": "Force open a path in your default system editor",
+            "size": "std",
+            "danger": false,
+            "autoEnter": false
+          }
+        ]
+      },
+      {
+        "id": "config",
+        "num": "04",
+        "color": "#f59e0b",
+        "zh": "配置与外观",
+        "en": "Config & UI",
+        "shortZh": "配置",
+        "shortEn": "Config",
+        "items": [
+          {
+            "cmd": "/model",
+            "args": "[model] [prompt]",
+            "aliases": [],
+            "zh": "选择默认推理模型，或单轮指定模型执行",
+            "en": "Choose default model or run a single turn on another",
+            "size": "hero",
+            "danger": false,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/permissions",
+            "args": "",
+            "aliases": [],
+            "zh": "打开交互式工具权限规则管理面板",
+            "en": "Open interactive tool permissions manager",
+            "size": "wide",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/effort",
+            "args": "[level]",
+            "aliases": [],
+            "zh": "设置或查看当前模型的推理力度 (low–max)",
+            "en": "Set or inspect model reasoning effort level",
+            "size": "tall",
+            "danger": false,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/config",
+            "args": "",
+            "aliases": [
+              "/settings"
+            ],
+            "zh": "打开交互式设置编辑器浮层",
+            "en": "Open interactive Settings Editor overlay",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/thinking",
+            "args": "[on|off]",
+            "aliases": [],
+            "zh": "开关完整思考过程的流式显示与展开",
+            "en": "Toggle streaming full thinking in transcript",
+            "size": "std",
+            "danger": false,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/theme",
+            "args": "[scheme]",
+            "aliases": [],
+            "zh": "切换、导入或创建自定义终端配色主题",
+            "en": "Open Color Scheme picker or manage custom themes",
+            "size": "std",
+            "danger": false,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/keybindings",
+            "args": "",
+            "aliases": [],
+            "zh": "打开交互式快捷键编辑器",
+            "en": "Open interactive Keyboard Shortcut Editor",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/statusline",
+            "args": "",
+            "aliases": [],
+            "zh": "自定义底部状态栏展示字段",
+            "en": "Open Status Bar customization overlay",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/title",
+            "args": "[on|off]",
+            "aliases": [],
+            "zh": "开关或设置终端窗口标题自动更新",
+            "en": "Toggle or set terminal window title updates",
+            "size": "std",
+            "danger": false,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/migrate-agent-settings",
+            "args": "",
+            "aliases": [],
+            "zh": "从 Claude Code / Codex / Cursor 迁移配置",
+            "en": "Migrate MCP, skills & rules from other CLI agents",
+            "size": "wide",
+            "danger": false,
+            "autoEnter": true
+          }
+        ]
+      },
+      {
+        "id": "system",
+        "num": "05",
+        "color": "#64748b",
+        "zh": "账户与系统",
+        "en": "Account & Sys",
+        "shortZh": "系统",
+        "shortEn": "System",
+        "items": [
+          {
+            "cmd": "/usage",
+            "args": "",
+            "aliases": [
+              "/quota"
+            ],
+            "zh": "查看各模型当前配额与剩余额度",
+            "en": "Display model quota usage and limits",
+            "size": "hero",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/credits",
+            "args": "",
+            "aliases": [],
+            "zh": "查看剩余 AI 点数及充值入口",
+            "en": "View remaining AI credits and purchase links",
+            "size": "wide",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/voice",
+            "args": "[live|dictate]",
+            "aliases": [],
+            "zh": "开启语音对话 (/voice live) 或听写 (/voice dictate)",
+            "en": "Talk by voice (/voice live) or dictate (/voice dictate)",
+            "size": "tall",
+            "danger": false,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/remote-control",
+            "args": "[on|off]",
+            "aliases": [],
+            "zh": "开关当前终端会话的浏览器远程控制",
+            "en": "Toggle Remote Control for the active terminal",
+            "size": "std",
+            "danger": false,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/credentials",
+            "args": "[list|delete]",
+            "aliases": [
+              "/creds"
+            ],
+            "zh": "管理远程代理云端密钥与凭据",
+            "en": "Manage cloud credentials in Remote Agents sessions",
+            "size": "std",
+            "danger": true,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/antigravity-guide",
+            "args": "[question]",
+            "aliases": [],
+            "zh": "直接检索官方文档回答使用与配置问题",
+            "en": "Ask official documentation how to use Antigravity",
+            "size": "std",
+            "danger": false,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/help",
+            "args": "",
+            "aliases": [],
+            "zh": "打开命令与快捷键帮助面板",
+            "en": "Open help panel showing commands and shortcuts",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/changelog",
+            "args": "",
+            "aliases": [],
+            "zh": "打开交互式版本更新日志查看器",
+            "en": "Open interactive release notes viewer",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/feedback",
+            "args": "",
+            "aliases": [],
+            "zh": "打开反馈与问题提交面板",
+            "en": "Open feedback submission panel",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/exit",
+            "args": "",
+            "aliases": [],
+            "zh": "优雅退出 TUI 会话并恢复宿主 Shell",
+            "en": "Close TUI session and restore host shell",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/quit",
+            "args": "",
+            "aliases": [],
+            "zh": "立即退出当前 TUI 会话",
+            "en": "Quit the TUI session immediately",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/logout",
+            "args": "",
+            "aliases": [],
+            "zh": "断开账号并从密钥链清除认证令牌",
+            "en": "Disconnect profile and purge auth tokens",
+            "size": "std",
+            "danger": true,
+            "autoEnter": false
+          }
+        ]
+      }
+    ]
+  },
+  "codex": {
+    "name": "Codex CLI",
+    "tag": "CDX",
+    "categories": [
+      {
+        "id": "conv",
+        "num": "01",
+        "color": "#3b82f6",
+        "zh": "会话与历史",
+        "en": "Conversations",
+        "shortZh": "会话",
+        "shortEn": "Chat",
+        "items": [
+          {
+            "cmd": "/compact",
+            "args": "",
+            "aliases": [],
+            "zh": "摘要当前可见对话以释放上下文 Token",
+            "en": "Summarize visible chat to free context tokens",
+            "size": "hero",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/resume",
+            "args": "",
+            "aliases": [],
+            "zh": "从会话列表恢复之前保存的 CLI 对话",
+            "en": "Resume a saved chat from your session list",
+            "size": "wide",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/new",
+            "args": "[name]",
+            "aliases": [],
+            "zh": "在当前 CLI 内重置上下文开启新对话",
+            "en": "Start a new chat inside the same CLI session",
+            "size": "tall",
+            "danger": false,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/fork",
+            "args": "",
+            "aliases": [],
+            "zh": "将当前对话分叉为新会话以探索不同方案",
+            "en": "Fork current chat into a new branch session",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/side",
+            "args": "<prompt>",
+            "aliases": [
+              "/btw"
+            ],
+            "zh": "开启临时旁聊，不干扰主对话记录",
+            "en": "Start an ephemeral side chat without disrupting main chat",
+            "size": "wide",
+            "danger": false,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/recap",
+            "args": "",
+            "aliases": [],
+            "zh": "生成当前对话摘要，不压缩原上下文",
+            "en": "Generate a conversation summary without compacting",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/rename",
+            "args": "<name>",
+            "aliases": [],
+            "zh": "重命名当前保存的会话",
+            "en": "Rename the current chat session",
+            "size": "std",
+            "danger": false,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/export",
+            "args": "[file]",
+            "aliases": [],
+            "zh": "将完整对话导出为 Markdown 文件或剪贴板",
+            "en": "Export conversation as Markdown file or clipboard",
+            "size": "std",
+            "danger": false,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/copy",
+            "args": "",
+            "aliases": [],
+            "zh": "复制最新完成的 Codex 回复或计划 (Ctrl+O)",
+            "en": "Copy the latest completed Codex output (Ctrl+O)",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/archive",
+            "args": "",
+            "aliases": [],
+            "zh": "归档当前会话，从活跃列表移出但保留记录",
+            "en": "Archive current session without deleting transcript",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/clear",
+            "args": "[name]",
+            "aliases": [],
+            "zh": "清空终端画面并开启全新对话",
+            "en": "Clear terminal and start a fresh chat",
+            "size": "std",
+            "danger": true,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/delete",
+            "args": "",
+            "aliases": [],
+            "zh": "永久删除当前会话记录及其所有派生会话",
+            "en": "Permanently delete current session and descendants",
+            "size": "std",
+            "danger": true,
+            "autoEnter": false
+          }
+        ]
+      },
+      {
+        "id": "plan",
+        "num": "02",
+        "color": "#8b5cf6",
+        "zh": "规划与执行",
+        "en": "Plan & Exec",
+        "shortZh": "规划",
+        "shortEn": "Plan",
+        "items": [
+          {
+            "cmd": "/plan",
+            "args": "[prompt]",
+            "aliases": [],
+            "zh": "切换到规划模式，先输出执行方案再动手",
+            "en": "Switch to plan mode and propose an execution plan",
+            "size": "hero",
+            "danger": false,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/goal",
+            "args": "<objective>",
+            "aliases": [],
+            "zh": "设定、编辑、暂停或清除持续追踪的任务目标",
+            "en": "Set, edit, pause, resume, or clear a task goal",
+            "size": "wide",
+            "danger": false,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/review",
+            "args": "",
+            "aliases": [],
+            "zh": "让 Codex 审阅当前工作区的本地改动",
+            "en": "Ask Codex to review your working tree changes",
+            "size": "tall",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/diff",
+            "args": "",
+            "aliases": [],
+            "zh": "展示 Git 变更（含未追踪文件）以便提交前审阅",
+            "en": "Show Git diff including untracked files",
+            "size": "wide",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/worktree",
+            "args": "",
+            "aliases": [],
+            "zh": "在托管 Git Worktree 独立检出目录中工作",
+            "en": "Start or continue chat in a managed Git worktree",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/ps",
+            "args": "",
+            "aliases": [],
+            "zh": "查看后台终端及其最新输出日志",
+            "en": "Show background terminals and recent output",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/stop",
+            "args": "",
+            "aliases": [
+              "/clean"
+            ],
+            "zh": "终止当前会话启动的所有后台终端任务",
+            "en": "Stop all background terminals for this session",
+            "size": "std",
+            "danger": true,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/approve",
+            "args": "",
+            "aliases": [],
+            "zh": "批准重试一次最近被自动审查拒绝的操作",
+            "en": "Approve one retry of a recent auto-review denial",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/mention",
+            "args": "<path>",
+            "aliases": [],
+            "zh": "将指定文件或目录附加到对话上下文",
+            "en": "Attach a specific file or folder to the chat",
+            "size": "std",
+            "danger": false,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/cd",
+            "args": "<path>",
+            "aliases": [],
+            "zh": "切换当前主会话的工作目录",
+            "en": "Change the session working directory",
+            "size": "std",
+            "danger": false,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/pwd",
+            "args": "",
+            "aliases": [
+              "/cwd"
+            ],
+            "zh": "显示当前活跃会话所在的工作目录",
+            "en": "Show current session working directory",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          }
+        ]
+      },
+      {
+        "id": "tools",
+        "num": "03",
+        "color": "#10b981",
+        "zh": "扩展与协作",
+        "en": "Tools & Ext",
+        "shortZh": "扩展",
+        "shortEn": "Tools",
+        "items": [
+          {
+            "cmd": "/mcp",
+            "args": "[verbose|login]",
+            "aliases": [],
+            "zh": "列出或登录已配置的 MCP 外部工具服务器",
+            "en": "List or login configured MCP tool servers",
+            "size": "hero",
+            "danger": false,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/agents",
+            "args": "",
+            "aliases": [],
+            "zh": "打开代理指挥中心，浏览并切换连接服务器上的代理",
+            "en": "Open agent command center to switch agents",
+            "size": "wide",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/subagents",
+            "args": "",
+            "aliases": [],
+            "zh": "切换并检视当前会话中的子代理线程",
+            "en": "Switch the active subagent thread",
+            "size": "tall",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/skills",
+            "args": "",
+            "aliases": [],
+            "zh": "浏览并调用本地任务专用技能",
+            "en": "Browse and use local task-specific skills",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/plugins",
+            "args": "",
+            "aliases": [],
+            "zh": "浏览、安装或管理可用插件工具",
+            "en": "Browse installed and discoverable plugins",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/apps",
+            "args": "",
+            "aliases": [],
+            "zh": "浏览连接器应用并以 $app-slug 插入提示词",
+            "en": "Browse apps/connectors and insert into prompt",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/hooks",
+            "args": "",
+            "aliases": [],
+            "zh": "查看、信任或禁用生命周期脚本钩子",
+            "en": "View, trust, or disable lifecycle hooks",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/ide",
+            "args": "",
+            "aliases": [],
+            "zh": "拉取 IDE 中打开的文件与选中内容作为上下文",
+            "en": "Include open files and selection from IDE",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/init",
+            "args": "",
+            "aliases": [],
+            "zh": "在当前目录生成 AGENTS.md 项目指令脚手架",
+            "en": "Generate an AGENTS.md scaffold in current directory",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/memories",
+            "args": "",
+            "aliases": [],
+            "zh": "开关对话记忆注入与自动记忆生成",
+            "en": "Configure memory injection and generation",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/import",
+            "args": "",
+            "aliases": [],
+            "zh": "导入 Claude Code 或 Cursor 的配置与历史对话",
+            "en": "Import Claude Code or Cursor setup and chats",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/app",
+            "args": "",
+            "aliases": [],
+            "zh": "将当前终端会话无缝移交至桌面应用继续",
+            "en": "Continue current session in the desktop app",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          }
+        ]
+      },
+      {
+        "id": "config",
+        "num": "04",
+        "color": "#f59e0b",
+        "zh": "模型与外观",
+        "en": "Model & UI",
+        "shortZh": "配置",
+        "shortEn": "Config",
+        "items": [
+          {
+            "cmd": "/model",
+            "args": "",
+            "aliases": [],
+            "zh": "选择当前活跃模型及推理力度",
+            "en": "Choose active model and reasoning effort",
+            "size": "hero",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/permissions",
+            "args": "",
+            "aliases": [],
+            "zh": "中途放宽或收紧审批策略（如 Auto / Read Only）",
+            "en": "Set what Codex can do without asking first",
+            "size": "wide",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/fast",
+            "args": "",
+            "aliases": [],
+            "zh": "开关当前模型的 Fast 快速服务档位",
+            "en": "Toggle Fast service tier for current model",
+            "size": "tall",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/vim",
+            "args": "",
+            "aliases": [],
+            "zh": "在输入框中开关 Vim 普通/插入编辑模式",
+            "en": "Toggle Vim mode for the composer",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/keymap",
+            "args": "",
+            "aliases": [],
+            "zh": "自定义并持久化 TUI 键盘快捷键",
+            "en": "Remap and persist TUI keyboard shortcuts",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/theme",
+            "args": "",
+            "aliases": [],
+            "zh": "预览并持久化终端语法高亮主题",
+            "en": "Choose a syntax-highlighting theme",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/statusline",
+            "args": "",
+            "aliases": [],
+            "zh": "交互式配置底部状态栏显示项与顺序",
+            "en": "Configure TUI status-line fields interactively",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/title",
+            "args": "",
+            "aliases": [],
+            "zh": "交互式配置终端窗口或标签页标题字段",
+            "en": "Configure terminal window or tab title fields",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/tui",
+            "args": "",
+            "aliases": [],
+            "zh": "选择下次启动的终端模式（滚屏 / 全屏）",
+            "en": "Choose scrollback or fullscreen terminal mode",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/raw",
+            "args": "[on|off]",
+            "aliases": [],
+            "zh": "开关原始滚屏模式，便于无格式选中复制",
+            "en": "Toggle raw scrollback mode for easy copying",
+            "size": "std",
+            "danger": false,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/pets",
+            "args": "[off]",
+            "aliases": [
+              "/pet"
+            ],
+            "zh": "选择或隐藏终端环境小宠物",
+            "en": "Choose or hide a terminal ambient pet",
+            "size": "std",
+            "danger": false,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/experimental",
+            "args": "",
+            "aliases": [],
+            "zh": "开关实验性特性（网络代理 / 运行防休眠等）",
+            "en": "Toggle experimental features",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/setup-default-sandbox",
+            "args": "",
+            "aliases": [],
+            "zh": "配置增强级代理沙盒（仅 Windows）",
+            "en": "Set up elevated agent sandbox (Windows only)",
+            "size": "wide",
+            "danger": false,
+            "autoEnter": true
+          }
+        ]
+      },
+      {
+        "id": "system",
+        "num": "05",
+        "color": "#64748b",
+        "zh": "状态与系统",
+        "en": "Status & Sys",
+        "shortZh": "系统",
+        "shortEn": "System",
+        "items": [
+          {
+            "cmd": "/status",
+            "args": "",
+            "aliases": [],
+            "zh": "查看活跃模型、审批策略、可写目录与剩余上下文",
+            "en": "Display session config, policy & remaining context",
+            "size": "hero",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/usage",
+            "args": "[daily|weekly|cumulative]",
+            "aliases": [],
+            "zh": "查看每日、每周或累计 Token 用量与限额重置",
+            "en": "View daily, weekly, or cumulative token usage",
+            "size": "wide",
+            "danger": false,
+            "autoEnter": false
+          },
+          {
+            "cmd": "/voice",
+            "args": "",
+            "aliases": [],
+            "zh": "开启实验性实时语音对话模式",
+            "en": "Experimental realtime voice conversation",
+            "size": "tall",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/daemon",
+            "args": "",
+            "aliases": [],
+            "zh": "查看并管理 Codex 托管的本地后台服务",
+            "en": "Open background local server controls",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/debug-config",
+            "args": "",
+            "aliases": [],
+            "zh": "打印配置层级优先级与策略诊断信息",
+            "en": "Print config layer and policy diagnostics",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/warnings",
+            "args": "",
+            "aliases": [],
+            "zh": "回看本次会话中保留的警告与诊断记录",
+            "en": "View retained warnings and diagnostics",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/feedback",
+            "args": "",
+            "aliases": [],
+            "zh": "向维护团队发送诊断日志或反馈问题",
+            "en": "Send diagnostic logs to Codex maintainers",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/exit",
+            "args": "",
+            "aliases": [],
+            "zh": "退出 Codex CLI 会话",
+            "en": "Exit the Codex CLI session",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/quit",
+            "args": "",
+            "aliases": [],
+            "zh": "立即退出当前 CLI 会话",
+            "en": "Quit the CLI session immediately",
+            "size": "std",
+            "danger": false,
+            "autoEnter": true
+          },
+          {
+            "cmd": "/logout",
+            "args": "",
+            "aliases": [],
+            "zh": "登出账号并清除本地认证凭据",
+            "en": "Sign out and clear local credentials",
+            "size": "std",
+            "danger": true,
+            "autoEnter": false
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "agent-hud",
+  "version": "0.0.1",
+  "description": "Minimalist Bilingual Bento HUD & Edge Orb for Antigravity & Codex CLI",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.2.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.2.0",
+    "typescript": "~5.6.2",
+    "vite": "^6.0.3"
+  }
+}
