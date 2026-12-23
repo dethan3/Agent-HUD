@@ -2,7 +2,7 @@
 
 [简体中文](README.md) · English
 
-**Current version: 0.0.1 Beta**
+**Current version: 0.0.2 Beta**
 
 A desktop command reference for Windows and macOS. Agent HUD includes **111 commands with Chinese and English descriptions** for Antigravity and Codex CLI. Search from the main window or browse by category from the floating orb, then paste a command into your terminal, editor, or chat input.
 
@@ -72,12 +72,12 @@ Native builds using the default output directories produce these files.
 
 Routine pushes to `main` skip packaging. To build a Windows preview, push a tag matching `v*` or run the workflow manually in **Actions**. The build is uploaded as `agent-hud-preview-windows`. [Windows build workflow](.github/workflows/release.yml)
 
-When you are ready to release, tag the chosen commit, for example `v0.0.1-beta.1`, and push the tag. Download the Windows files from **the Actions run triggered by that tag**. When you have access to a Mac, build the DMG from the same tag, even if `main` has moved on.
+When you are ready to release, tag the chosen commit, for example `v0.0.2`, and push the tag. Download the Windows files from **the Actions run triggered by that tag**. When you have access to a Mac, build the DMG from the same tag, even if `main` has moved on.
 
 ```sh
 git fetch origin --tags
-git worktree add --detach ../agent-hud-macos-v0.0.1 v0.0.1-beta.1
-cd ../agent-hud-macos-v0.0.1
+git worktree add --detach ../agent-hud-macos-v0.0.2 v0.0.2
+cd ../agent-hud-macos-v0.0.2
 pnpm install --frozen-lockfile
 pnpm tauri build
 ```

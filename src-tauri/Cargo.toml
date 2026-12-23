@@ -1,6 +1,6 @@
 [package]
 name = "agent-hud"
-version = "0.0.1"
+version = "0.0.2"
 description = "Minimalist Bilingual Bento HUD & Edge Orb for Antigravity & Codex CLI"
 authors = ["you"]
 edition = "2021"

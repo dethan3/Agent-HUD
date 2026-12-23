@@ -2,7 +2,7 @@
 
 简体中文 · [English](README_en.md)
 
-**当前版本：0.0.1 预览版（Beta）**
+**当前版本：0.0.2 预览版（Beta）**
 
 适用于 Windows 和 macOS 的桌面命令速查工具。内置 **111 条双语命令**，覆盖 Antigravity 和 Codex CLI。通过主窗口搜索命令，或用桌面浮球快速找到分类，再把命令粘贴到终端、编辑器或对话框。
 
@@ -72,12 +72,12 @@ pnpm install --frozen-lockfile
 
 日常推送 `main` 不触发打包。需要 Windows 预览包时，推送匹配 `v*` 的标签，或在 **Actions** 中手动运行工作流。产物会上传为 `agent-hud-preview-windows`。 [Windows 构建工作流](.github/workflows/release.yml)
 
-发版时，先为选定的提交打标签，例如 `v0.0.1-beta.1`，再推送该标签。Windows 产物从**该标签触发的 Actions 构建**下载。之后有 Mac 可用时，在 Mac 上从同一个标签构建 DMG，即使 `main` 已经有后续提交也能使用相同的源码。
+发版时，先为选定的提交打标签，例如 `v0.0.2`，再推送该标签。Windows 产物从**该标签触发的 Actions 构建**下载。之后有 Mac 可用时，在 Mac 上从同一个标签构建 DMG，即使 `main` 已经有后续提交也能使用相同的源码。
 
 ```sh
 git fetch origin --tags
-git worktree add --detach ../agent-hud-macos-v0.0.1 v0.0.1-beta.1
-cd ../agent-hud-macos-v0.0.1
+git worktree add --detach ../agent-hud-macos-v0.0.2 v0.0.2
+cd ../agent-hud-macos-v0.0.2
 pnpm install --frozen-lockfile
 pnpm tauri build
 ```
