@@ -1,25 +1,17 @@
-name: Build Agent HUD Preview (Windows & macOS)
+name: Build Agent HUD Preview (Windows)
 
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
+    # Routine branch pushes do not build installers.
+    # branches:
+    #   - main
     tags:
       - 'v*'
 
 jobs:
   build:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: windows-latest
-            artifact: agent-hud-preview-windows
-          - platform: macos-latest
-            artifact: agent-hud-preview-macos-arm64
-
-    runs-on: ${{ matrix.platform }}
+    runs-on: windows-latest
 
     steps:
       - name: Checkout
@@ -51,21 +43,11 @@ jobs:
         run: pnpm tauri build
 
       - name: Upload Windows Artifacts
-        if: matrix.platform == 'windows-latest'
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.artifact }}
+          name: agent-hud-preview-windows
           if-no-files-found: error
           path: |
             src-tauri/target/release/agent-hud.exe
             src-tauri/target/release/bundle/nsis/*.exe
             src-tauri/target/release/bundle/msi/*.msi
-
-      - name: Upload macOS Artifacts
-        if: matrix.platform == 'macos-latest'
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ matrix.artifact }}
-          if-no-files-found: error
-          path: |
-            src-tauri/target/release/bundle/dmg/*.dmg

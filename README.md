@@ -8,7 +8,7 @@
 
 ## 快速开始
 
-在成功运行的 GitHub Actions 构建页面底部找到 **Artifacts**，下载对应平台的构建。也可以按下方的[本地开发与构建](#本地开发与构建)说明自行构建。
+Windows 预览包可在成功运行的 GitHub Actions 页面底部的 **Artifacts** 下载。已发布的 macOS DMG 可在 **Releases** 下载。你也可以按下方的[本地开发与构建](#本地开发与构建)说明自行构建。
 
 | 平台 | 启动方式 |
 | --- | --- |
@@ -66,9 +66,21 @@ pnpm install --frozen-lockfile
 | Windows 安装包 | `src-tauri/target/release/bundle/nsis/` 或 `src-tauri/target/release/bundle/msi/` |
 | macOS DMG | `src-tauri/target/release/bundle/dmg/` |
 
-## GitHub Actions
+## 自动构建与发版
 
-推送到 `main` 后，GitHub Actions 会自动构建 Windows 和 macOS 预览版。首次推送即可触发，也支持手动运行或推送匹配 `v*` 的标签。构建成功后，在该次运行的 **Artifacts** 中下载带 `agent-hud-preview` 前缀的产物。 [构建工作流](.github/workflows/release.yml)
+日常推送 `main` 不触发打包。需要 Windows 预览包时，推送匹配 `v*` 的标签，或在 **Actions** 中手动运行工作流。产物会上传为 `agent-hud-preview-windows`。 [Windows 构建工作流](.github/workflows/release.yml)
+
+发版时，先为选定的提交打标签，例如 `v0.0.1-beta.1`，再推送该标签。Windows 产物从**该标签触发的 Actions 构建**下载。之后有 Mac 可用时，在 Mac 上从同一个标签构建 DMG，即使 `main` 已经有后续提交也能使用相同的源码。
+
+```sh
+git fetch origin --tags
+git worktree add --detach ../agent-hud-macos-v0.0.1 v0.0.1-beta.1
+cd ../agent-hud-macos-v0.0.1
+pnpm install --frozen-lockfile
+pnpm tauri build
+```
+
+在 GitHub 上用同一标签创建 Release 草稿，附上 Windows 安装包和 `src-tauri/target/release/bundle/dmg/` 里的 DMG。两端产物齐全后发布。Beta 版本勾选 **This is a pre-release**。 [GitHub Release 说明](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository)
 
 ## 编辑命令库
 

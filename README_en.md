@@ -8,7 +8,7 @@ A desktop command reference for Windows and macOS. Agent HUD includes **111 comm
 
 ## Getting started
 
-Download the build for your platform from **Artifacts** at the bottom of a successful GitHub Actions run. You can also [build from source](#development-and-builds).
+Download Windows preview builds under **Artifacts** on a successful GitHub Actions run. Published macOS DMGs are available under **Releases**. You can also [build from source](#development-and-builds).
 
 | Platform | How to launch |
 | --- | --- |
@@ -66,9 +66,21 @@ Native builds using the default output directories produce these files.
 | Windows installers | `src-tauri/target/release/bundle/nsis/` or `src-tauri/target/release/bundle/msi/` |
 | macOS DMG | `src-tauri/target/release/bundle/dmg/` |
 
-## GitHub Actions
+## Automated builds and releases
 
-GitHub Actions builds Windows and macOS previews on every push to `main`, including the first. You can also run the workflow manually or push a tag matching `v*`. After a successful run, download the builds with the `agent-hud-preview` prefix from **Artifacts** on the run page. [Build workflow](.github/workflows/release.yml)
+Routine pushes to `main` skip packaging. To build a Windows preview, push a tag matching `v*` or run the workflow manually in **Actions**. The build is uploaded as `agent-hud-preview-windows`. [Windows build workflow](.github/workflows/release.yml)
+
+When you are ready to release, tag the chosen commit, for example `v0.0.1-beta.1`, and push the tag. Download the Windows files from **the Actions run triggered by that tag**. When you have access to a Mac, build the DMG from the same tag, even if `main` has moved on.
+
+```sh
+git fetch origin --tags
+git worktree add --detach ../agent-hud-macos-v0.0.1 v0.0.1-beta.1
+cd ../agent-hud-macos-v0.0.1
+pnpm install --frozen-lockfile
+pnpm tauri build
+```
+
+Create a draft GitHub Release for the same tag. Attach the Windows installers and the DMG from `src-tauri/target/release/bundle/dmg/`, then publish once both are ready. For a beta, select **This is a pre-release**. [GitHub release guide](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository)
 
 ## Editing the command catalog
 
