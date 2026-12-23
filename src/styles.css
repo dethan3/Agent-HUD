@@ -74,7 +74,6 @@ body {
   border: 1px solid var(--border);
   border-radius: 16px;
   overflow: hidden;
-  box-shadow: var(--shadow-window);
 }
 
 .hud-nav {
@@ -428,9 +427,28 @@ body {
 .card-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 6px;
   min-width: 0;
+}
+
+.copy-command {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  padding: 3px 6px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 10px;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.copy-command:hover,
+.copy-command:focus-visible {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
 }
 
 /* Command NEVER wraps */
@@ -812,6 +830,8 @@ body {
 }
 
 .orb-card {
+  width: 100%;
+  height: 100%;
   text-align: left;
   padding: 9px 10px;
   border-radius: 11px;
@@ -830,6 +850,22 @@ body {
 .orb-card.is-danger {
   background: var(--danger-bg);
   border-color: color-mix(in srgb, var(--danger) 35%, var(--border));
+}
+
+.orb-card-wrap {
+  position: relative;
+  min-width: 0;
+}
+
+.orb-card-wrap .card-head {
+  padding-inline-end: 37px;
+  min-height: 20px;
+}
+
+.orb-card-wrap .copy-command {
+  position: absolute;
+  top: 10px;
+  right: 10px;
 }
 
 .orb-span-2 {

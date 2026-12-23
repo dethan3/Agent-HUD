@@ -1,5 +1,8 @@
+#[cfg(target_os = "macos")]
+mod macos;
 mod orb;
 
+#[cfg(not(target_os = "macos"))]
 use enigo::{Direction, Enigo, Key, Keyboard, Settings};
 use orb::{drag_orb, OrbLayout, OrbState, OrbView};
 use std::{sync::Mutex, thread, time::Duration};
@@ -33,7 +36,12 @@ struct PasteState {
 #[serde(rename_all = "snake_case")]
 enum PasteOutcome {
     ShortcutSent,
+    #[cfg(not(target_os = "macos"))]
     Copied,
+    #[cfg(target_os = "macos")]
+    CopiedNeedsAccessibility,
+    #[cfg(target_os = "macos")]
+    CopiedNoTarget,
 }
 
 #[cfg(windows)]
@@ -154,14 +162,8 @@ fn quit_app(app: AppHandle) {
     app.exit(0);
 }
 
+#[cfg(not(target_os = "macos"))]
 fn send_paste_shortcut(enigo: &mut Enigo, paste_mode: &str) -> bool {
-    #[cfg(target_os = "macos")]
-    let (modifiers, key): (&[Key], Key) = {
-        let _ = paste_mode;
-        (&[Key::Meta], Key::Unicode('v'))
-    };
-
-    #[cfg(not(target_os = "macos"))]
     let (modifiers, key): (&[Key], Key) = match paste_mode {
         "shift_insert" => (&[Key::Shift], Key::Insert),
         "ctrl_shift_v" => (&[Key::Control, Key::Shift], Key::Unicode('v')),
@@ -186,12 +188,25 @@ fn send_paste_shortcut(enigo: &mut Enigo, paste_mode: &str) -> bool {
 }
 
 #[tauri::command]
+async fn copy_command(app: AppHandle, cmd: String) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<PasteState>();
+        let _transaction = state.transaction.lock().map_err(|err| err.to_string())?;
+        app.clipboard()
+            .write_text(cmd)
+            .map_err(|err| err.to_string())
+    })
+    .await
+    .map_err(|err| err.to_string())?
+}
+
+#[tauri::command]
 async fn paste_command(
     app: AppHandle,
+    window: tauri::WebviewWindow,
     cmd: String,
     auto_enter: bool,
-    paste_mode: String,
-    from_window: String,
+    #[allow(unused_variables)] paste_mode: String,
 ) -> Result<PasteOutcome, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<PasteState>();
@@ -202,7 +217,7 @@ async fn paste_command(
             .write_text(cmd.as_str())
             .map_err(|err| err.to_string())?;
 
-        let from_orb = from_window == "orb";
+        let from_orb = window.label() == "orb";
         #[cfg(windows)]
         let preferred_target = {
             let remembered = if from_orb {
@@ -224,31 +239,53 @@ async fn paste_command(
             current.or(remembered)
         };
 
-        if let Some(win) = app.get_webview_window(&from_window) {
-            let _ = win.hide();
-        }
-
-        #[cfg(windows)]
-        let target = wait_for_paste_target(preferred_target);
-        #[cfg(not(windows))]
-        thread::sleep(Duration::from_millis(90));
         let clipboard_has_command = || clipboard.read_text().ok().as_deref() == Some(cmd.as_str());
-        let target_ready = || {
+
+        #[cfg(target_os = "macos")]
+        let outcome = macos::paste(&app, window, cmd.clone(), auto_enter);
+
+        #[cfg(not(target_os = "macos"))]
+        let outcome = {
+            let _ = window.hide();
             #[cfg(windows)]
-            return target.is_some() && external_foreground_window() == target;
+            let target = wait_for_paste_target(preferred_target);
             #[cfg(not(windows))]
-            true
+            thread::sleep(Duration::from_millis(90));
+            let target_ready = || {
+                #[cfg(windows)]
+                return target.is_some() && external_foreground_window() == target;
+                #[cfg(not(windows))]
+                true
+            };
+
+            let mut shortcut_sent = false;
+            if target_ready() && clipboard_has_command() {
+                if let Ok(mut enigo) = Enigo::new(&Settings::default()) {
+                    shortcut_sent = send_paste_shortcut(&mut enigo, &paste_mode);
+                    if auto_enter && shortcut_sent {
+                        thread::sleep(Duration::from_millis(35));
+                        if target_ready() {
+                            let _ = enigo.key(Key::Return, Direction::Click);
+                        }
+                    }
+                }
+            }
+            if shortcut_sent {
+                PasteOutcome::ShortcutSent
+            } else {
+                PasteOutcome::Copied
+            }
         };
 
-        let mut shortcut_sent = false;
-        if target_ready() && clipboard_has_command() {
-            if let Ok(mut enigo) = Enigo::new(&Settings::default()) {
-                shortcut_sent = send_paste_shortcut(&mut enigo, &paste_mode);
-                if auto_enter && shortcut_sent {
-                    thread::sleep(Duration::from_millis(35));
-                    if target_ready() {
-                        let _ = enigo.key(Key::Return, Direction::Click);
-                    }
+        let shortcut_sent = matches!(outcome, PasteOutcome::ShortcutSent);
+        if shortcut_sent {
+            #[cfg(target_os = "macos")]
+            thread::sleep(Duration::from_millis(750));
+            #[cfg(not(target_os = "macos"))]
+            thread::sleep(Duration::from_millis(250));
+            if let Some(text) = previous {
+                if clipboard_has_command() {
+                    let _ = clipboard.write_text(text);
                 }
             }
         }
@@ -265,16 +302,8 @@ async fn paste_command(
             });
         }
 
-        if shortcut_sent {
-            thread::sleep(Duration::from_millis(250));
-            if let Some(text) = previous {
-                if clipboard_has_command() {
-                    let _ = clipboard.write_text(text);
-                }
-            }
-            Ok(PasteOutcome::ShortcutSent)
-        } else if clipboard_has_command() {
-            Ok(PasteOutcome::Copied)
+        if shortcut_sent || clipboard_has_command() {
+            Ok(outcome)
         } else {
             Err("Clipboard changed before paste".to_string())
         }
@@ -293,8 +322,14 @@ pub fn run() {
         .setup(|app| {
             let handle = app.handle().clone();
 
+            #[cfg(target_os = "macos")]
+            macos::track_previous_application(&handle);
             orb::load_position(&handle);
             let _ = orb::position(&handle, OrbView::Collapsed);
+            #[cfg(target_os = "macos")]
+            if let Some(main) = app.get_webview_window("main") {
+                main.set_shadow(false)?;
+            }
             #[cfg(windows)]
             if let Some(orb) = app.get_webview_window("orb") {
                 let hwnd = orb.hwnd()?;
@@ -388,6 +423,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            copy_command,
             paste_command,
             show_main_window,
             drag_orb,

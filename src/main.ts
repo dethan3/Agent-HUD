@@ -9,13 +9,17 @@ import {
   TOOL_KEYS,
   ToolKey,
   applyTheme,
+  copyCommand,
+  copyWithFeedback,
   escapeHtml,
   getEffectiveLang,
   loadSettings,
   outerAccentArc,
+  pasteFeedback,
   renderDangerConfirmation,
   roundedSectorPath,
   saveSettings,
+  showToast,
 } from "./shared";
 import { UI_TEXT } from "./i18n";
 
@@ -26,7 +30,7 @@ let composingSearch = false;
 let settingsOpen = false;
 let pendingDanger: { cmd: string; autoEnter: boolean } | null = null;
 let highlightCmd: string | null = null;
-let toastTimer: number | null = null;
+let pasteInProgress = false;
 
 function t() {
   return UI_TEXT[getEffectiveLang(settings)];
@@ -40,33 +44,22 @@ function syncAllWindows() {
   emit("settings-updated", settings).catch(() => {});
 }
 
-function showToast(msg: string) {
-  let el = document.getElementById("hud-toast");
-  if (!el) {
-    el = document.createElement("div");
-    el.id = "hud-toast";
-    el.className = "hud-toast";
-    document.body.appendChild(el);
-  }
-  el.textContent = msg;
-  el.classList.add("show");
-  if (toastTimer) window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => el?.classList.remove("show"), 1600);
-}
-
 async function pasteFromMain(cmd: string, autoEnter: boolean) {
+  if (pasteInProgress) return;
+  pasteInProgress = true;
   try {
     const result = isTauri()
       ? await invoke<PasteOutcome>("paste_command", {
           cmd,
           autoEnter,
           pasteMode: settings.pasteMode,
-          fromWindow: "main",
         })
-      : await navigator.clipboard.writeText(cmd).then(() => "copied" as const);
-    showToast(result === "copied" ? t().toastCopied : t().toastPasteSent);
+      : await copyCommand(cmd).then(() => "copied" as const);
+    showToast(pasteFeedback(result, getEffectiveLang(settings)));
   } catch {
     showToast(t().toastPasteFailed);
+  } finally {
+    pasteInProgress = false;
   }
 }
 
@@ -186,6 +179,7 @@ function renderCard(item: CommandItem, color: string, extraMeta?: { tool: ToolKe
       <div class="card-head">
         <span class="cmd-name">${item.cmd}</span>
         ${item.danger ? `<span class="danger-tag">${t().dangerBadge}</span>` : ""}
+        <button type="button" class="copy-command" aria-label="${t().copyCommand} ${escapeHtml(item.cmd)}">${t().copyCommand}</button>
       </div>
       ${item.args ? `<div class="cmd-args">${escapeHtml(item.args)}</div>` : ""}
       <div class="cmd-desc">${desc}</div>
@@ -519,6 +513,11 @@ function bindCards(rail: HTMLElement | null) {
       const item = COMMANDS[toolKey].categories[catIdx].items.find((i) => i.cmd === cmdStr);
       if (!item) return;
 
+      if (target.closest(".copy-command")) {
+        void copyWithFeedback(item.args ? `${item.cmd} ` : item.cmd, getEffectiveLang(settings));
+        return;
+      }
+
       if (aliasEl && aliasEl.dataset.alias) {
         executeCommand(aliasEl.dataset.alias, item);
         return;
@@ -564,7 +563,7 @@ window.addEventListener("keydown", (e) => {
     return;
   }
 
-  if (e.key === "Tab" && activeTag !== "INPUT") {
+  if (e.key === "Tab" && e.ctrlKey && activeTag !== "INPUT") {
     e.preventDefault();
     const idx = TOOL_KEYS.indexOf(settings.activeTool);
     settings.activeTool = TOOL_KEYS[(idx + 1) % TOOL_KEYS.length];

@@ -21,7 +21,7 @@ If macOS blocks an unsigned build from a source you trust, follow Apple's guidan
 
 1. Place the cursor in the input field where you want the command.
 2. Press `Alt + Shift + Space` to open the main window, then search or switch categories. You can also hover over the orb and select a category to reveal its command cards.
-3. Click a command to paste it. Commands with arguments include a trailing space so you can fill in the arguments.
+3. Click a command to paste it automatically, or use the card's **Copy** button to paste it manually. Commands with arguments include a trailing space so you can fill in the arguments.
 
 **Floating orb and system tray.** Drag the orb to move it. At either horizontal screen edge, the orb and its icon are both half visible. The wheel retracts when the pointer leaves or after about three idle seconds without a category selected. Agent HUD remembers the position across restarts. Closing the main window hides it to the tray. A check mark beside **Show Floating Orb** means the orb is enabled.
 
@@ -31,13 +31,15 @@ If macOS blocks an unsigned build from a source you trust, follow Apple's guidan
 
 After sending the paste shortcut, Agent HUD restores the previous clipboard text if it could read that text and the clipboard has not changed in the meantime. If the shortcut fails and the command is still on the clipboard, you can paste it manually.
 
+If Agent HUD requests permission after updating a local build, remove its old entry under **System Settings → Privacy & Security → Accessibility** and add the current version from Applications. If Agent HUD cannot find a destination, click the destination input before opening the HUD.
+
 ## Shortcuts
 
 | Action | Shortcut |
 | --- | --- |
 | Show or hide the main window | `Alt + Shift + Space` |
 | Focus search | `/` or `Ctrl/Cmd + K` |
-| Switch between Antigravity and Codex CLI | `Tab` when the search field is unfocused |
+| Switch between Antigravity and Codex CLI | `Ctrl + Tab` when the search field is unfocused |
 | Switch categories | `1` through `5` when the search field is unfocused |
 | Dismiss a dialog, clear search, or hide the main window | `Esc`, depending on the current state |
 | Move the main window | Drag an empty area of the top bar |

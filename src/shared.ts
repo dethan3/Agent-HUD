@@ -1,10 +1,56 @@
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import commandsRaw from "./commands.json";
 import { LangSetting, ResolvedLang, UI_TEXT, resolveLang } from "./i18n";
 
 export type ToolKey = keyof typeof commandsRaw;
 export type ThemeSetting = "system" | "light" | "dark";
 export type PasteMode = "ctrl_shift_v" | "shift_insert" | "ctrl_v";
-export type PasteOutcome = "shortcut_sent" | "copied";
+export type PasteOutcome = "shortcut_sent" | "copied" | "copied_needs_accessibility" | "copied_no_target";
+
+export function pasteFeedback(outcome: PasteOutcome, lang: ResolvedLang): string {
+  const text = UI_TEXT[lang];
+  switch (outcome) {
+    case "shortcut_sent": return text.toastPasteSent;
+    case "copied": return text.toastCopied;
+    case "copied_needs_accessibility": return text.toastPasteNeedsAccessibility;
+    case "copied_no_target": return text.toastPasteNoTarget;
+  }
+}
+
+export async function copyCommand(cmd: string): Promise<void> {
+  if (isTauri()) {
+    await invoke("copy_command", { cmd });
+  } else {
+    await navigator.clipboard.writeText(cmd);
+  }
+}
+
+let toastTimer: number | undefined;
+
+export function showToast(message: string) {
+  let toast = document.getElementById("hud-toast");
+  if (!toast) {
+    toast = document.createElement("div");
+    toast.id = "hud-toast";
+    toast.className = "hud-toast";
+    toast.setAttribute("role", "status");
+    document.body.appendChild(toast);
+  }
+  toast.textContent = message;
+  toast.classList.add("show");
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => toast.classList.remove("show"), 1600);
+}
+
+export async function copyWithFeedback(cmd: string, lang: ResolvedLang) {
+  const text = UI_TEXT[lang];
+  try {
+    await copyCommand(cmd);
+    showToast(text.toastCopied);
+  } catch {
+    showToast(text.toastCopyFailed);
+  }
+}
 
 export interface CommandItem {
   cmd: string;

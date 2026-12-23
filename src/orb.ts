@@ -7,10 +7,13 @@ import {
   PasteOutcome,
   TOOL_KEYS,
   applyTheme,
+  copyCommand,
+  copyWithFeedback,
   escapeHtml,
   getEffectiveLang,
   loadSettings,
   outerAccentArc,
+  pasteFeedback as describePasteOutcome,
   renderDangerConfirmation,
   roundedSectorPath,
   saveSettings,
@@ -27,7 +30,7 @@ let activeCatIdx: number | null = null;
 let collapseTimer: number | null = null;
 let pendingDanger: string | null = null;
 let pasteInProgress = false;
-let pasteFeedback: "copied" | "failed" | null = null;
+let pasteFeedback: Exclude<PasteOutcome, "shortcut_sent"> | "failed" | null = null;
 let hoverTimer: number | null = null;
 let viewRequest = 0;
 let layout: OrbLayout = { dock: "right", opensLeft: true };
@@ -174,10 +177,9 @@ async function pasteFromOrb(cmd: string, autoEnter: boolean) {
           cmd,
           autoEnter,
           pasteMode: settings.pasteMode,
-          fromWindow: "orb",
         })
-      : await navigator.clipboard.writeText(cmd).then(() => "copied" as const);
-    if (outcome === "copied") pasteFeedback = "copied";
+      : await copyCommand(cmd).then(() => "copied" as const);
+    if (outcome !== "shortcut_sent") pasteFeedback = outcome;
   } catch {
     pasteFeedback = "failed";
     void setView("collapsed");
@@ -288,12 +290,12 @@ function render() {
   const activeCat = activeCatIdx === null ? undefined : toolDef.categories[activeCatIdx];
 
   if (!expanded) {
-    const title = pasteFeedback === "copied" ? txt.toastCopied
-      : pasteFeedback === "failed" ? txt.toastPasteFailed : txt.openOrb;
+    const title = pasteFeedback === "failed" ? txt.toastPasteFailed
+      : pasteFeedback ? describePasteOutcome(pasteFeedback, lang) : txt.openOrb;
     root.innerHTML = `
       <div class="orb-dock-zone">
         <button class="orb-pill" id="orb-trigger" title="${title}" aria-label="${title}">
-          ${pasteFeedback ? `<span aria-hidden="true">${pasteFeedback === "copied" ? "⎘" : "!"}</span>` : `
+          ${pasteFeedback ? `<span aria-hidden="true">${pasteFeedback === "failed" ? "!" : "⎘"}</span>` : `
           <svg class="orb-spark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>
           </svg>`}
@@ -329,7 +331,8 @@ function render() {
             .map((item) => {
               const desc = lang === "zh" ? item.zh : item.en;
               return `
-                <button class="orb-card ${item.size === "hero" || item.size === "wide" ? "orb-span-2" : ""} ${item.danger ? "is-danger" : ""}"
+                <div class="orb-card-wrap ${item.size === "hero" || item.size === "wide" ? "orb-span-2" : ""}">
+                <button type="button" class="orb-card ${item.danger ? "is-danger" : ""}"
                         style="--cat-color:${activeCat.color}"
                         data-cmd="${item.cmd}">
                   <div class="card-head">
@@ -338,7 +341,10 @@ function render() {
                   </div>
                   ${item.args ? `<div class="cmd-args">${escapeHtml(item.args)}</div>` : ""}
                   <div class="cmd-desc">${desc}</div>
-                </button>`;
+                </button>
+                <button type="button" class="copy-command" data-copy="${escapeHtml(item.cmd)}"
+                        aria-label="${txt.copyCommand} ${escapeHtml(item.cmd)}">${txt.copyCommand}</button>
+                </div>`;
             })
             .join("")}
         </div>
@@ -430,6 +436,12 @@ function render() {
     btn.onclick = () => {
       const item = activeCat?.items.find((i) => i.cmd === btn.dataset.cmd);
       if (item) selectCommand(item);
+    };
+  });
+  document.querySelectorAll<HTMLButtonElement>(".orb-card-wrap .copy-command").forEach((button) => {
+    button.onclick = () => {
+      const item = activeCat?.items.find((entry) => entry.cmd === button.dataset.copy);
+      if (item) void copyWithFeedback(item.args ? `${item.cmd} ` : item.cmd, lang);
     };
   });
 }
