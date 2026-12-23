@@ -8,19 +8,19 @@ A desktop command reference for Windows and macOS. Agent HUD includes **111 comm
 
 ## Getting started
 
-Download Windows preview builds under **Artifacts** on a successful GitHub Actions run. Published macOS DMGs are available under **Releases**. You can also [build from source](#development-and-builds).
+Download the Windows x64 builds or macOS Apple Silicon DMG from [GitHub Release v0.0.2](https://github.com/dethan3/Agent-HUD/releases/tag/v0.0.2). You can also [build from source](#development-and-builds).
 
 | Platform | How to launch |
 | --- | --- |
-| Windows | Double-click the portable `agent-hud.exe` or run the NSIS or MSI installer. The app uses Microsoft Edge WebView2 Runtime. |
-| macOS | Open the `.dmg` and drag Agent HUD into Applications. For automatic pasting, enable Agent HUD under **System Settings → Privacy & Security → Accessibility**. |
+| Windows x64 | Double-click the portable `agent-hud.exe` or run the EXE or MSI installer. The app uses Microsoft Edge WebView2 Runtime. |
+| macOS Apple Silicon | Open the `.dmg` and drag Agent HUD into Applications. For automatic pasting, enable Agent HUD under **System Settings → Privacy & Security → Accessibility**. |
 
-If macOS blocks an unsigned build from a source you trust, follow Apple's guidance for the first launch. [Apple Support](https://support.apple.com/en-us/102445)
+The macOS build is ad hoc signed and has not been notarized by Apple. If you see a warning on first launch, follow Apple's guidance. [Apple Support](https://support.apple.com/en-us/102445)
 
 ## Using Agent HUD
 
 1. Place the cursor in the input field where you want the command.
-2. Press `Alt + Shift + Space` to open the main window, then search or switch categories. You can also hover over the orb and select a category to reveal its command cards.
+2. Press `Alt + Shift + Space` (`Option + Shift + Space` on macOS) to open the main window, then search or switch categories. You can also hover over the orb and select a category to reveal its command cards.
 3. Click a command to paste it automatically, or use the card's **Copy** button to paste it manually. Commands with arguments include a trailing space so you can fill in the arguments.
 
 **Floating orb and system tray.** Drag the orb to move it. At either horizontal screen edge, the orb and its icon are both half visible. The wheel retracts when the pointer leaves or after about three idle seconds without a category selected. Agent HUD remembers the position across restarts. Closing the main window hides it to the tray. A check mark beside **Show Floating Orb** means the orb is enabled.
@@ -46,7 +46,7 @@ If Agent HUD requests permission after updating a local build, remove its old en
 
 ## Development and builds
 
-The browser preview requires Node.js 20+ and pnpm 9. Desktop development and packaging also require stable Rust and the platform-specific Tauri prerequisites. Windows needs Microsoft C++ Build Tools and WebView2. The Xcode Command Line Tools are sufficient for macOS desktop development. [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/)
+The browser preview requires Node.js 20+ and pnpm 9. Desktop development and packaging also require a stable Rust toolchain, version 1.92 or later, and the platform-specific Tauri prerequisites. Windows needs Microsoft C++ Build Tools and WebView2. The Xcode Command Line Tools are sufficient for macOS desktop development. [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/)
 
 Install dependencies from the project root.
 
@@ -72,17 +72,17 @@ Native builds using the default output directories produce these files.
 
 Routine pushes to `main` skip packaging. To build a Windows preview, push a tag matching `v*` or run the workflow manually in **Actions**. The build is uploaded as `agent-hud-preview-windows`. [Windows build workflow](.github/workflows/release.yml)
 
-When you are ready to release, tag the chosen commit, for example `v0.0.2`, and push the tag. Download the Windows files from **the Actions run triggered by that tag**. When you have access to a Mac, build the DMG from the same tag, even if `main` has moved on.
+Before releasing, update the version in `package.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock`, and `src-tauri/tauri.conf.json`. Commit the changes, create a tag, and push it. Download the Windows files from **the Actions run triggered by that tag**. On an Apple Silicon Mac, build the ad hoc signed DMG from the same tag.
 
 ```sh
 git fetch origin --tags
 git worktree add --detach ../agent-hud-macos-v0.0.2 v0.0.2
 cd ../agent-hud-macos-v0.0.2
 pnpm install --frozen-lockfile
-pnpm tauri build
+APPLE_SIGNING_IDENTITY=- pnpm tauri build --bundles app,dmg -- --locked
 ```
 
-Create a draft GitHub Release for the same tag. Attach the Windows installers and the DMG from `src-tauri/target/release/bundle/dmg/`, then publish once both are ready. For a beta, select **This is a pre-release**. [GitHub release guide](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository)
+Create a draft GitHub Release for the same tag. Attach the Windows portable EXE, setup EXE, and MSI, plus the DMG from `src-tauri/target/release/bundle/dmg/`. Publish the release manually once the files for both platforms are ready. For a beta, select **This is a pre-release**. [GitHub release guide](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository)
 
 ## Editing the command catalog
 
