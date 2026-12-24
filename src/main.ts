@@ -82,29 +82,26 @@ function executeCommand(rawCmd: string, item: CommandItem, overrideAutoEnter?: b
 function getSearchResults() {
   const q = searchQuery.trim().toLowerCase();
   if (!q) return [];
-  const results: { tool: ToolKey; catIdx: number; color: string; item: CommandItem }[] = [];
+  const primary: { tool: ToolKey; catIdx: number; color: string; item: CommandItem }[] = [];
+  const categoryMatches: { tool: ToolKey; catIdx: number; color: string; item: CommandItem }[] = [];
   for (const tk of TOOL_KEYS) {
     const toolDef = COMMANDS[tk];
     toolDef.categories.forEach((cat, ci) => {
+      const catHay = [cat.zh, cat.en, cat.shortZh, cat.shortEn].join(" ").toLowerCase();
+      const catMatched = catHay.includes(q);
       cat.items.forEach((item) => {
-        const hay = [
-          item.cmd,
-          item.args,
-          item.zh,
-          item.en,
-          ...item.aliases,
-          cat.zh,
-          cat.en,
-        ]
+        const hay = [item.cmd, item.args, item.zh, item.en, ...item.aliases]
           .join(" ")
           .toLowerCase();
         if (hay.includes(q)) {
-          results.push({ tool: tk, catIdx: ci, color: cat.color, item });
+          primary.push({ tool: tk, catIdx: ci, color: cat.color, item });
+        } else if (catMatched) {
+          categoryMatches.push({ tool: tk, catIdx: ci, color: cat.color, item });
         }
       });
     });
   }
-  return results;
+  return primary.length > 0 ? primary : categoryMatches;
 }
 
 function renderSemiWheel(): string {
@@ -141,8 +138,8 @@ function renderSemiWheel(): string {
            style="--slice-color:${cat.color}; transform:translate(${tx}px, ${ty}px);">
           <path class="slice-body" d="${d}" />
           <path class="slice-arc" d="${arc}" />
-          <text class="slice-num" x="${lx}" y="${Number(ly) - 7}" text-anchor="middle">${cat.num}</text>
-          <text class="slice-label" x="${lx}" y="${Number(ly) + 9}" text-anchor="middle">${label}</text>
+          <text class="slice-num" x="${lx}" y="${Number(ly) - 7}" text-anchor="middle">${escapeHtml(cat.num)}</text>
+          <text class="slice-label" x="${lx}" y="${Number(ly) + 9}" text-anchor="middle">${escapeHtml(label)}</text>
         </g>`;
     })
     .join("");
@@ -152,7 +149,7 @@ function renderSemiWheel(): string {
       <circle class="wheel-track" cx="${cx}" cy="${cy}" r="${rOut + 10}" />
       ${slices}
       <circle class="wheel-hub" cx="${cx}" cy="${cy}" r="${rIn - 12}" />
-      <text class="wheel-hub-tag" x="${cx + 12}" y="${cy + 4}" text-anchor="middle">${COMMANDS[settings.activeTool].tag}</text>
+      <text class="wheel-hub-tag" x="${cx + 12}" y="${cy + 4}" text-anchor="middle">${escapeHtml(COMMANDS[settings.activeTool].tag)}</text>
     </svg>
   `;
 }
@@ -162,27 +159,32 @@ function renderCard(item: CommandItem, color: string, extraMeta?: { tool: ToolKe
   const desc = lang === "zh" ? item.zh : item.en;
   const isHighlighted = highlightCmd === item.cmd;
   const sizeClass = searchQuery.trim() ? "size-std" : `size-${item.size}`;
+  const escapedCmd = escapeHtml(item.cmd);
   const aliasesHtml = item.aliases.length
     ? `<div class="alias-row">${item.aliases
-        .map(
-          (a) =>
-            `<span class="alias-pill" data-alias="${a}" title="${a}">${a}</span>`
-        )
+        .map((a) => {
+          const escapedAlias = escapeHtml(a);
+          return `<span class="alias-pill" data-alias="${escapedAlias}" title="${escapedAlias}">${escapedAlias}</span>`;
+        })
         .join("")}</div>`
+    : "";
+  const toolBadgeHtml = extraMeta
+    ? `<span class="tool-badge" title="${escapeHtml(COMMANDS[extraMeta.tool].name)}">${escapeHtml(COMMANDS[extraMeta.tool].tag)}</span>`
     : "";
 
   return `
     <div class="bento-card ${sizeClass} ${item.danger ? "is-danger" : ""} ${isHighlighted ? "is-pulse" : ""}"
-         style="--cat-color:${color}"
-         data-cmd="${item.cmd}"
+         style="--cat-color:${escapeHtml(color)}"
+         data-cmd="${escapedCmd}"
          ${extraMeta ? `data-search-tool="${extraMeta.tool}" data-search-cat="${extraMeta.catIdx}"` : ""}>
       <div class="card-head">
-        <span class="cmd-name">${item.cmd}</span>
+        <span class="cmd-name">${escapedCmd}</span>
+        ${toolBadgeHtml}
         ${item.danger ? `<span class="danger-tag">${t().dangerBadge}</span>` : ""}
-        <button type="button" class="copy-command" aria-label="${t().copyCommand} ${escapeHtml(item.cmd)}">${t().copyCommand}</button>
+        <button type="button" class="copy-command" aria-label="${t().copyCommand} ${escapedCmd}">${t().copyCommand}</button>
       </div>
       ${item.args ? `<div class="cmd-args">${escapeHtml(item.args)}</div>` : ""}
-      <div class="cmd-desc">${desc}</div>
+      <div class="cmd-desc">${escapeHtml(desc)}</div>
       ${aliasesHtml}
     </div>
   `;
@@ -200,7 +202,7 @@ function renderStage(): string {
     <div class="stage-head">
       <div class="stage-title">
         <span class="stage-dot" style="background:${isSearching ? "var(--text-primary)" : activeCat.color}"></span>
-        <span>${isSearching ? txt.searchResultTitle : lang === "zh" ? activeCat.zh : activeCat.en}</span>
+        <span>${escapeHtml(isSearching ? txt.searchResultTitle : lang === "zh" ? activeCat.zh : activeCat.en)}</span>
       </div>
       <span class="stage-count">
         ${isSearching ? searchResults.length : activeCat.items.length} ${txt.itemsUnit}
@@ -232,7 +234,7 @@ function render() {
           <div class="tool-tabs">
             ${TOOL_KEYS.map(
               (k) => `<button class="tool-tab ${k === settings.activeTool ? "active" : ""}" data-tool="${k}">
-                ${COMMANDS[k].name}
+                ${escapeHtml(COMMANDS[k].name)}
               </button>`
             ).join("")}
           </div>
@@ -275,7 +277,7 @@ function render() {
         settingsOpen
           ? `
         <div class="modal-backdrop" id="settings-backdrop">
-          <div class="modal-card" onclick="event.stopPropagation()">
+          <div class="modal-card">
             <div class="modal-title">${txt.settings}</div>
 
             <div class="setting-row">
@@ -380,7 +382,7 @@ function bindEvents() {
       clearBtn.hidden = !searchQuery.trim();
       stage.innerHTML = renderStage();
       stage.scrollTop = 0;
-      bindCards(rail);
+      bindCards();
     };
     searchInput.addEventListener("compositionstart", () => { composingSearch = true; });
     searchInput.addEventListener("compositionend", () => {
@@ -406,13 +408,25 @@ function bindEvents() {
     if (isTauri()) void getCurrentWindow().hide();
   });
 
-  // The rail stays mounted when search highlights a different wheel.
+  // Hover switches categories during normal browsing; while searching, require an explicit click so passing the pointer over the wheel does not clear the query.
   rail?.addEventListener("mouseover", (event) => {
-    if (composingSearch) return;
+    if (composingSearch || searchQuery.trim()) return;
     const slice = event.target instanceof Element
       ? event.target.closest<SVGGElement>(".wheel-slice")
       : null;
     if (!slice || (event.relatedTarget instanceof Node && slice.contains(event.relatedTarget))) return;
+    const idx = Number(slice.dataset.idx);
+    if (activeCatIdx !== idx) {
+      activeCatIdx = idx;
+      render();
+    }
+  });
+
+  rail?.addEventListener("click", (event) => {
+    const slice = event.target instanceof Element
+      ? event.target.closest<SVGGElement>(".wheel-slice")
+      : null;
+    if (!slice) return;
     const idx = Number(slice.dataset.idx);
     if (activeCatIdx !== idx || searchQuery) {
       activeCatIdx = idx;
@@ -421,10 +435,11 @@ function bindEvents() {
     }
   });
 
-  bindCards(rail);
+  bindCards();
 
   // Settings modal bindings
-  document.getElementById("settings-backdrop")?.addEventListener("click", () => {
+  document.getElementById("settings-backdrop")?.addEventListener("click", (event) => {
+    if (event.target !== event.currentTarget) return;
     settingsOpen = false;
     render();
   });
@@ -489,21 +504,13 @@ function bindEvents() {
   });
 }
 
-function bindCards(rail: HTMLElement | null) {
+function bindCards() {
   document.querySelectorAll<HTMLDivElement>(".bento-card").forEach((card) => {
     const cmdStr = card.dataset.cmd!;
     const searchTool = card.dataset.searchTool as ToolKey | undefined;
     const searchCat = card.dataset.searchCat !== undefined ? Number(card.dataset.searchCat) : undefined;
 
-    if (searchTool !== undefined && searchCat !== undefined) {
-      card.addEventListener("mouseenter", () => {
-        if (settings.activeTool !== searchTool || activeCatIdx !== searchCat) {
-          settings.activeTool = searchTool;
-          activeCatIdx = searchCat;
-          if (rail) rail.innerHTML = renderSemiWheel();
-        }
-      });
-    }
+
 
     card.addEventListener("click", (e) => {
       const target = e.target as HTMLElement;
@@ -556,6 +563,8 @@ window.addEventListener("keydown", (e) => {
     }
     return;
   }
+
+  if (pendingDanger || settingsOpen) return;
 
   if ((e.key === "/" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) && activeTag !== "INPUT") {
     e.preventDefault();

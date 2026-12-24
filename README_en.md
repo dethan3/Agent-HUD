@@ -2,88 +2,83 @@
 
 [简体中文](README.md) · English
 
-**Current version: 0.0.2 Beta**
+**A minimalist desktop command palette and floating edge orb for AI coding assistants.**  
+Includes **111 bilingual commands** for **Antigravity** and **Codex CLI** — 100% local, offline, and available for Windows & macOS.
 
-A desktop command reference for Windows and macOS. Agent HUD includes **111 commands with Chinese and English descriptions** for Antigravity and Codex CLI. Search from the main window or browse by category from the floating orb, then paste a command into your terminal, editor, or chat input.
+> Current version: **v0.0.3** · Download from [GitHub Releases](https://github.com/dethan3/Agent-HUD/releases)
 
-## Getting started
+<!-- Paste a GitHub user-attachments video URL here once uploaded to render an inline demo player -->
 
-Download the Windows x64 builds or macOS Apple Silicon DMG from [GitHub Release v0.0.2](https://github.com/dethan3/Agent-HUD/releases/tag/v0.0.2). You can also [build from source](#development-and-builds).
+## Why Agent HUD?
 
-| Platform | How to launch |
+Switching between terminals, editors, and chat windows makes it easy to forget slash commands, flags, and aliases. Agent HUD stays tucked neatly on the edge of your screen so you can search, click, and paste commands straight into your active input without breaking flow.
+
+- **Floating Edge Orb**: Rests half-hidden at the screen edge out of your way. Hover to fan out the radial category wheel, or drag to dock anywhere — your position is remembered across restarts.
+- **Cross-Tool Bilingual Search**: Search in English or Chinese by command, alias, or argument. Direct command matches are prioritized with automatic category fallback, and each result card is badged with its source tool (`AGY` / `CDX`).
+- **One-Click Auto Paste**: Click any command to paste it right into your last focused terminal or editor. Commands that take arguments automatically include a trailing space so you can keep typing immediately.
+- **Offline & Safe by Design**: Runs completely locally with zero network requests. High-risk commands require confirmation by default and never auto-press Enter; your previous clipboard text is restored automatically after pasting.
+
+## Quick Start
+
+### 1. Download & Install
+
+| Platform | How to Install |
 | --- | --- |
-| Windows x64 | Double-click the portable `agent-hud.exe` or run the EXE or MSI installer. The app uses Microsoft Edge WebView2 Runtime. |
-| macOS Apple Silicon | Open the `.dmg` and drag Agent HUD into Applications. For automatic pasting, enable Agent HUD under **System Settings → Privacy & Security → Accessibility**. |
+| **macOS (Apple Silicon)** | Open the `.dmg` and drag **Agent HUD** to Applications. To enable auto-paste, allow **Agent HUD** under **System Settings → Privacy & Security → Accessibility**. |
+| **Windows (x64)** | Run the portable `agent-hud.exe`, or install via the EXE / MSI installer (requires Microsoft Edge WebView2 Runtime). |
 
-The macOS build is ad hoc signed and has not been notarized by Apple. If you see a warning on first launch, follow Apple's guidance. [Apple Support](https://support.apple.com/en-us/102445)
+> The macOS build is ad-hoc signed and not notarized by Apple. If Gatekeeper prompts on first launch, see [Apple Support](https://support.apple.com/en-us/102445). After updating a local build, remove the old entry in **Accessibility** and re-add the current app from Applications.
 
-## Using Agent HUD
+### 2. Three Steps to Use
 
-1. Place the cursor in the input field where you want the command.
-2. Press `Alt + Shift + Space` (`Option + Shift + Space` on macOS) to open the main window, then search or switch categories. You can also hover over the orb and select a category to reveal its command cards.
-3. Click a command to paste it automatically, or use the card's **Copy** button to paste it manually. Commands with arguments include a trailing space so you can fill in the arguments.
+1. Place your cursor in the target terminal, editor, or text box.
+2. Press `Alt + Shift + Space` (`Option + Shift + Space` on macOS) to open the main HUD, or hover over the floating orb.
+3. Search or click a command to paste it automatically — or click **Copy** on any card to paste manually.
 
-**Floating orb and system tray.** Drag the orb to move it. At either horizontal screen edge, the orb and its icon are both half visible. The wheel retracts when the pointer leaves or after about three idle seconds without a category selected. Agent HUD remembers the position across restarts. Closing the main window hides it to the tray. A check mark beside **Show Floating Orb** means the orb is enabled.
-
-**Bilingual search.** Search in Chinese or English, or type a command or alias. Search also matches arguments, descriptions, and category names. The interface language, theme, and tray menu follow your system settings by default. You can choose a language and theme in Settings.
-
-**Automatic paste.** Windows uses `Ctrl+V` by default. Choose `Ctrl+Shift+V` or `Shift+Insert` if your terminal uses a different shortcut. macOS uses `Cmd+V`. Automatic Enter is off by default. Commands marked as high risk ask for confirmation by default and never send Enter automatically.
-
-After sending the paste shortcut, Agent HUD restores the previous clipboard text if it could read that text and the clipboard has not changed in the meantime. If the shortcut fails and the command is still on the clipboard, you can paste it manually.
-
-If Agent HUD requests permission after updating a local build, remove its old entry under **System Settings → Privacy & Security → Accessibility** and add the current version from Applications. If Agent HUD cannot find a destination, click the destination input before opening the HUD.
-
-## Shortcuts
+### 3. Keyboard Shortcuts
 
 | Action | Shortcut |
 | --- | --- |
-| Show or hide the main window | `Alt + Shift + Space` |
-| Focus search | `/` or `Ctrl/Cmd + K` |
-| Switch between Antigravity and Codex CLI | `Ctrl + Tab` when the search field is unfocused |
-| Switch categories | `1` through `5` when the search field is unfocused |
-| Dismiss a dialog, clear search, or hide the main window | `Esc`, depending on the current state |
-| Move the main window | Drag an empty area of the top bar |
+| Show / hide main window | `Alt + Shift + Space` (macOS: `Option + Shift + Space`) |
+| Focus search | `/` or `Ctrl / Cmd + K` |
+| Switch Antigravity / Codex CLI | `Ctrl + Tab` (when search is not focused) |
+| Jump to category | `1` – `5` (when search is not focused) |
+| Close modal / clear search / hide HUD | `Esc` |
+| Move main window | Drag the empty area of the top bar |
 
-## Development and builds
+## Thoughtful Details
 
-The browser preview requires Node.js 20+ and pnpm 9. Desktop development and packaging also require a stable Rust toolchain, version 1.92 or later, and the platform-specific Tauri prerequisites. Windows needs Microsoft C++ Build Tools and WebView2. The Xcode Command Line Tools are sufficient for macOS desktop development. [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/)
+- **Follows Your System**: Interface language (English / Simplified Chinese), light/dark theme, and system tray menu match your OS by default and can be customized in Settings.
+- **Terminal-Friendly Pasting**: Windows uses `Ctrl + V` by default and supports `Ctrl + Shift + V` or `Shift + Insert` in Settings; macOS uses `Cmd + V`.
+- **Clipboard Restoration**: After sending the paste shortcut, Agent HUD restores your previous clipboard text as long as it has not been overwritten in the meantime (non-text items such as images or files are not restored).
+- **System Tray**: Closing the main window hides it to the tray, where you can toggle the floating orb or quit anytime.
 
-Install dependencies from the project root.
+<details>
+<summary><strong>For Developers & Customizing the Command Catalog</strong></summary>
+
+### Editing the Command Catalog
+
+Both the main HUD and floating orb share [src/commands.json](src/commands.json) (53 Antigravity commands and 58 Codex CLI commands). When editing entries, keep both `en` and `zh` descriptions updated and configure `args`, `aliases`, `danger`, and `autoEnter` as needed.
+
+### Local Development & Build
+
+Requires Node.js 20+, pnpm 9, Rust 1.92+, and platform [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/).
 
 ```sh
 pnpm install --frozen-lockfile
+pnpm dev          # Preview frontend in browser (main / orb.html)
+pnpm tauri dev    # Run desktop app in dev mode
+pnpm tauri build  # Build platform binaries and installers
 ```
 
-| Command | What it does |
-| --- | --- |
-| `pnpm dev` | Previews the [main window](http://localhost:1420/) and [orb](http://localhost:1420/orb.html) in Vite. Frontend changes update automatically. |
-| `pnpm tauri dev` | Runs the desktop app on the target platform so you can test window dragging, the tray, and cross-app paste. Frontend changes hot-reload after the first build. Rust changes trigger an incremental build. |
-| `pnpm tauri build` | Builds the executable and installers for the current platform. |
-
-Native builds using the default output directories produce these files.
-
-| Artifact | Location |
-| --- | --- |
-| Portable Windows executable | `src-tauri/target/release/agent-hud.exe` |
-| Windows installers | `src-tauri/target/release/bundle/nsis/` or `src-tauri/target/release/bundle/msi/` |
-| macOS DMG | `src-tauri/target/release/bundle/dmg/` |
-
-## Automated builds and releases
-
-Routine pushes to `main` skip packaging. To build a Windows preview, push a tag matching `v*` or run the workflow manually in **Actions**. The build is uploaded as `agent-hud-preview-windows`. [Windows build workflow](.github/workflows/release.yml)
-
-Before releasing, update the version in `package.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock`, and `src-tauri/tauri.conf.json`. Commit the changes, create a tag, and push it. Download the Windows files from **the Actions run triggered by that tag**. On an Apple Silicon Mac, build the ad hoc signed DMG from the same tag.
+Ad-hoc signed macOS build:
 
 ```sh
-git fetch origin --tags
-git worktree add --detach ../agent-hud-macos-v0.0.2 v0.0.2
-cd ../agent-hud-macos-v0.0.2
-pnpm install --frozen-lockfile
 APPLE_SIGNING_IDENTITY=- pnpm tauri build --bundles app,dmg -- --locked
 ```
 
-Create a draft GitHub Release for the same tag. Attach the Windows portable EXE, setup EXE, and MSI, plus the DMG from `src-tauri/target/release/bundle/dmg/`. Publish the release manually once the files for both platforms are ready. For a beta, select **This is a pre-release**. [GitHub release guide](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository)
+</details>
 
-## Editing the command catalog
+## License
 
-The main window and orb share [src/commands.json](src/commands.json). It contains 53 Antigravity and 58 Codex CLI commands. Update both descriptions (`zh` and `en`) when editing a command. Use `args` to describe arguments, `aliases` for alternate names, and `danger` and `autoEnter` to control confirmation and Enter behavior. Command availability depends on your installed CLI version.
+Licensed under the [MIT License](LICENSE).

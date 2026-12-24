@@ -247,11 +247,13 @@ pub(crate) fn drag_orb(
         .map_err(|err| err.to_string())? = Some(placement);
     if finished {
         if let (Some(path), Ok(data)) = (saved_position(&app), serde_json::to_vec(&placement)) {
-            if let Some(parent) = path.parent() {
-                if fs::create_dir_all(parent).is_ok() {
-                    let _ = fs::write(path, data);
+            std::thread::spawn(move || {
+                if let Some(parent) = path.parent() {
+                    if fs::create_dir_all(parent).is_ok() {
+                        let _ = fs::write(path, data);
+                    }
                 }
-            }
+            });
         }
     }
     Ok(OrbDragUpdate { layout, finished })

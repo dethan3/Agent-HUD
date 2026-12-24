@@ -30,6 +30,8 @@ struct PasteState {
     transaction: Mutex<()>,
     #[cfg(windows)]
     orb_target: Mutex<Option<usize>>,
+    #[cfg(windows)]
+    main_target: Mutex<Option<usize>>,
 }
 
 #[derive(serde::Serialize)]
@@ -75,6 +77,15 @@ fn external_foreground_window() -> Option<usize> {
 }
 
 #[cfg(windows)]
+fn remember_main_target(app: &AppHandle) {
+    if let Some(window) = external_foreground_window() {
+        if let Ok(mut target) = app.state::<PasteState>().main_target.lock() {
+            *target = Some(window);
+        }
+    }
+}
+
+#[cfg(windows)]
 fn wait_for_paste_target(preferred: Option<usize>) -> Option<usize> {
     for _ in 0..20 {
         if let Some(window) = external_foreground_window() {
@@ -103,6 +114,8 @@ fn tray_labels(lang: &str) -> (&'static str, &'static str, &'static str) {
 
 #[tauri::command]
 fn show_main_window(app: AppHandle) {
+    #[cfg(windows)]
+    remember_main_target(&app);
     if let Some(win) = app.get_webview_window("main") {
         let _ = win.show();
         let _ = win.set_focus();
@@ -227,16 +240,23 @@ async fn paste_command(
                     .ok()
                     .and_then(|mut target| target.take())
             } else {
-                None
+                state
+                    .main_target
+                    .lock()
+                    .ok()
+                    .and_then(|mut target| target.take())
             };
             let current = external_foreground_window();
+            let mut preferred = current.or(remembered);
             if current.is_none() {
                 if let Some(window) = remembered {
                     // Request activation while the HUD still owns the foreground.
-                    unsafe { SetForegroundWindow(window as _) };
+                    if unsafe { SetForegroundWindow(window as _) } == 0 {
+                        preferred = None;
+                    }
                 }
             }
-            current.or(remembered)
+            preferred
         };
 
         let clipboard_has_command = || clipboard.read_text().ok().as_deref() == Some(cmd.as_str());
@@ -341,11 +361,22 @@ pub fn run() {
             // Intercept main window close -> hide to tray instead of quitting
             if let Some(main_win) = app.get_webview_window("main") {
                 let win_clone = main_win.clone();
-                main_win.on_window_event(move |event| {
-                    if let WindowEvent::CloseRequested { api, .. } = event {
+                #[cfg(windows)]
+                let focus_handle = handle.clone();
+                main_win.on_window_event(move |event| match event {
+                    WindowEvent::CloseRequested { api, .. } => {
                         api.prevent_close();
                         let _ = win_clone.hide();
                     }
+                    #[cfg(windows)]
+                    WindowEvent::Focused(false) => {
+                        if let Ok(mut target) =
+                            focus_handle.state::<PasteState>().main_target.lock()
+                        {
+                            *target = None;
+                        }
+                    }
+                    _ => {}
                 });
             }
 
@@ -371,6 +402,8 @@ pub fn run() {
                 .tooltip("Agent HUD")
                 .on_menu_event(|app, event| match event.id.as_ref() {
                     "show" => {
+                        #[cfg(windows)]
+                        remember_main_target(app);
                         if let Some(win) = app.get_webview_window("main") {
                             let _ = win.show();
                             let _ = win.set_focus();
@@ -390,6 +423,8 @@ pub fn run() {
                     } = event
                     {
                         let app = tray.app_handle();
+                        #[cfg(windows)]
+                        remember_main_target(app);
                         if let Some(win) = app.get_webview_window("main") {
                             let _ = win.show();
                             let _ = win.set_focus();
@@ -413,6 +448,8 @@ pub fn run() {
                             if win.is_visible().unwrap_or(false) {
                                 let _ = win.hide();
                             } else {
+                                #[cfg(windows)]
+                                remember_main_target(&sc_handle);
                                 let _ = win.show();
                                 let _ = win.set_focus();
                             }

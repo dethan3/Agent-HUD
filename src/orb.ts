@@ -38,6 +38,7 @@ let drag: { id: number; x: number; y: number; moving: boolean; watchMouse: boole
 let movePending: Promise<boolean> | null = null;
 let finishingDrag = false;
 let hoverBlockedUntil = 0;
+let lastDragPollAt = 0;
 
 interface OrbLayout {
   dock: "floating" | "left" | "right";
@@ -149,8 +150,8 @@ function renderSemiWheel(): string {
            style="--slice-color:${cat.color}; transform:translate(${tx}px, ${ty}px);">
           <path class="slice-body" d="${d}" />
           <path class="slice-arc" d="${arc}" />
-          <text class="slice-num" x="${lx}" y="${Number(ly) - 6}" text-anchor="middle">${cat.num}</text>
-          <text class="slice-label" x="${lx}" y="${Number(ly) + 9}" text-anchor="middle">${label}</text>
+          <text class="slice-num" x="${lx}" y="${Number(ly) - 6}" text-anchor="middle">${escapeHtml(cat.num)}</text>
+          <text class="slice-label" x="${lx}" y="${Number(ly) + 9}" text-anchor="middle">${escapeHtml(label)}</text>
         </g>`;
     })
     .join("");
@@ -228,6 +229,7 @@ function bindDrag(button: HTMLElement | null) {
 function moveOrb() {
   if (!drag?.moving || movePending) return;
   const { id, watchMouse } = drag;
+  lastDragPollAt = performance.now();
   movePending = invoke<OrbDragUpdate>("drag_orb", { finished: false, watchMouse })
     .then((next) => {
       if (!next) return false;
@@ -239,7 +241,16 @@ function moveOrb() {
     .finally(() => {
       movePending = null;
       // A nonactivating Windows window may stop receiving pointer events outside its bounds.
-      if (watchMouse && drag?.id === id) window.requestAnimationFrame(moveOrb);
+      if (watchMouse && drag?.id === id) {
+        const wait = 16 - (performance.now() - lastDragPollAt);
+        if (wait > 0) {
+          window.setTimeout(() => {
+            if (drag?.id === id) moveOrb();
+          }, wait);
+        } else {
+          window.requestAnimationFrame(moveOrb);
+        }
+      }
     });
 }
 
@@ -294,7 +305,7 @@ function render() {
       : pasteFeedback ? describePasteOutcome(pasteFeedback, lang) : txt.openOrb;
     root.innerHTML = `
       <div class="orb-dock-zone">
-        <button class="orb-pill" id="orb-trigger" title="${title}" aria-label="${title}">
+        <button class="orb-pill" id="orb-trigger" title="${escapeHtml(title)}" aria-label="${escapeHtml(title)}">
           ${pasteFeedback ? `<span aria-hidden="true">${pasteFeedback === "failed" ? "!" : "⎘"}</span>` : `
           <svg class="orb-spark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>
@@ -333,14 +344,14 @@ function render() {
               return `
                 <div class="orb-card-wrap ${item.size === "hero" || item.size === "wide" ? "orb-span-2" : ""}">
                 <button type="button" class="orb-card ${item.danger ? "is-danger" : ""}"
-                        style="--cat-color:${activeCat.color}"
-                        data-cmd="${item.cmd}">
+                        style="--cat-color:${escapeHtml(activeCat.color)}"
+                        data-cmd="${escapeHtml(item.cmd)}">
                   <div class="card-head">
-                    <span class="cmd-name">${item.cmd}</span>
+                    <span class="cmd-name">${escapeHtml(item.cmd)}</span>
                     ${item.danger ? `<span class="danger-tag">${txt.dangerBadge}</span>` : ""}
                   </div>
                   ${item.args ? `<div class="cmd-args">${escapeHtml(item.args)}</div>` : ""}
-                  <div class="cmd-desc">${desc}</div>
+                  <div class="cmd-desc">${escapeHtml(desc)}</div>
                 </button>
                 <button type="button" class="copy-command" data-copy="${escapeHtml(item.cmd)}"
                         aria-label="${txt.copyCommand} ${escapeHtml(item.cmd)}">${txt.copyCommand}</button>

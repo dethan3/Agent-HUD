@@ -1,6 +1,6 @@
 {
   "name": "agent-hud",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "Minimalist Bilingual Bento HUD & Edge Orb for Antigravity & Codex CLI",
   "type": "module",
   "scripts": {
